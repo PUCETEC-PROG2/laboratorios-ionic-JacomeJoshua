@@ -1,9 +1,49 @@
-import { IonContent, IonHeader, IonList, IonPage, IonTitle, IonToolbar } from '@ionic/react';
+import { 
+  IonContent, 
+  IonHeader, 
+  IonList, 
+  IonPage, 
+  IonTitle, 
+  IonToolbar,
+  IonLoading,
+  IonToast
+} from '@ionic/react';
+import React, { useEffect, useState } from 'react';
 import './Tab1.css';
-import { repositoryList } from '../interfaces/Repository';
 import RepoItem from '../components/RepoItem';
+import { getGitHubRepos } from '../services/githubService';
+import { Repository } from '../interfaces/Repository';
 
 const Tab1: React.FC = () => {
+  const [repos, setRepos] = useState<Repository[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [showToast, setShowToast] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>('');
+
+  useEffect(() => {
+    const loadRepositories = async () => {
+      try {
+        const data = await getGitHubRepos();
+        
+        const formattedRepos: Repository[] = data.map((repo: any) => ({
+          name: repo.name,
+          description: repo.description || 'Sin descripción disponible',
+          language: repo.language || 'No especificado',
+          avatarurl: repo.owner.avatar_url
+        }));
+        
+        setRepos(formattedRepos);
+      } catch (error) {
+        setErrorMessage('Error al cargar los repositorios de GitHub');
+        setShowToast(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadRepositories();
+  }, []);
+
   return (
     <IonPage>
       <IonHeader>
@@ -17,13 +57,25 @@ const Tab1: React.FC = () => {
             <IonTitle size="large">Repositorios</IonTitle>
           </IonToolbar>
         </IonHeader>
-      <IonList>
-         {repositoryList.map((repo) => (
-          <RepoItem key={repo.name} {...repo} />
-        ))}
-      </IonList>
-       
 
+        <IonLoading
+          isOpen={loading}
+          message={'Obteniendo repositorios desde GitHub...'}
+        />
+
+        <IonList>
+          {repos.map((repo) => (
+            <RepoItem key={repo.name} {...repo} />
+          ))}
+        </IonList>
+
+        <IonToast
+          isOpen={showToast}
+          onDidDismiss={() => setShowToast(false)}
+          message={errorMessage}
+          duration={3000}
+          color="danger"
+        />
       </IonContent>
     </IonPage>
   );
