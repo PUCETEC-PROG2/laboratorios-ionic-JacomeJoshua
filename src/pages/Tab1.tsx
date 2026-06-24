@@ -6,9 +6,10 @@ import {
   IonTitle, 
   IonToolbar,
   IonLoading,
-  IonToast
+  IonToast,
+  useIonViewWillEnter
 } from '@ionic/react';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './Tab1.css';
 import RepoItem from '../components/RepoItem';
 import { getGitHubRepos } from '../services/githubService';
@@ -20,29 +21,30 @@ const Tab1: React.FC = () => {
   const [showToast, setShowToast] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
 
-  useEffect(() => {
-    const loadRepositories = async () => {
-      try {
-        const data = await getGitHubRepos();
-        
-        const formattedRepos: Repository[] = data.map((repo: any) => ({
-          name: repo.name,
-          description: repo.description || 'Sin descripción disponible',
-          language: repo.language || 'No especificado',
-          avatarurl: repo.owner.avatar_url
-        }));
-        
-        setRepos(formattedRepos);
-      } catch (error) {
-        setErrorMessage('Error al cargar los repositorios de GitHub');
-        setShowToast(true);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadRepositories = async () => {
+    setLoading(true);
+    try {
+      const data = await getGitHubRepos();
+      
+      const formattedRepos: Repository[] = data.map((repo: any) => ({
+        name: repo.name,
+        description: repo.description || 'Sin descripción disponible',
+        language: repo.language || 'No especificado',
+        avatarurl: repo.owner.avatar_url
+      }));
+      
+      setRepos(formattedRepos);
+    } catch (error) {
+      setErrorMessage('Error al cargar los repositorios de GitHub');
+      setShowToast(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useIonViewWillEnter(() => {
     loadRepositories();
-  }, []);
+  });
 
   return (
     <IonPage>

@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const GITHUB_TOKEN = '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';
+
+const GITHUB_TOKEN = '';
 
 const githubClient = axios.create({
   baseURL: 'https://api.github.com',
@@ -17,5 +18,10 @@ export const getGitHubRepos = async () => {
 
 export const getGitHubProfile = async () => {
   const response = await githubClient.get('/user');
+  return response.data;
+};
+
+export const createGitHubRepo = async (repoData: { name: string; description?: string; private?: boolean }) => {
+  const response = await githubClient.post('/user/repos', repoData);
   return response.data;
 };

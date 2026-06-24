@@ -1,12 +1,12 @@
-
 export interface Repository {
+    id?: number; 
     name: string;
-    avatarurl: string;
-    description: string;
-    language: string;
+    avatarurl?: string; 
+    description: string | null;
+    language?: string | null;
 }
-// Creación del arreglo con 5 instancias 
- export const repositoryList: Repository[] = [ 
+
+export const repositoryList: Repository[] = [ 
  { 
  name: "react-dashboard", 
  avatarurl: "https://avatars.githubusercontent.com/u/1024", 
