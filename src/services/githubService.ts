@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 
-const GITHUB_TOKEN = 'holas';
+const GITHUB_TOKEN = 'holass';
 
 const githubClient = axios.create({
   baseURL: 'https://api.github.com',
